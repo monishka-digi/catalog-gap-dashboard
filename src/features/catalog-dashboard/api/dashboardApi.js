@@ -5,13 +5,17 @@ import { fallbackDashboardPayload } from "../data/catalogDashboardData.js";
 export async function fetchDashboardData({ signal, fallbackPayload = fallbackDashboardPayload } = {}) {
   try {
     console.log("Attempting to fetch dashboard data from API...");
+    const formData = new FormData();
+    Object.entries(fallbackPayload || {}).forEach(([key, value]) => {
+      const formValue = value !== null && typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value ?? "");
+      formData.append(key, formValue);
+    });
+
     const response = await fetch(createDashboardUrl(), {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(fallbackPayload),
+      body: formData,
       signal,
     });
 
@@ -34,7 +38,7 @@ export async function fetchDashboardData({ signal, fallbackPayload = fallbackDas
 }
 
 function createDashboardUrl() {
-  const baseUrl = "http://192.168.0.115:8005/public/api/v1/ingest/process";
+  const baseUrl = "http://localhost:8005/public/api/v1/ingest/process";
   console.log(`Dashboard API URL: ${baseUrl}`);
   return baseUrl;
 }

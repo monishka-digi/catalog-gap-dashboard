@@ -1,4 +1,4 @@
-const DEMO_API_URL =  "http://192.168.0.115:8005/public/api/v1/ingest/process" ;
+const DEMO_API_URL =  "http://localhost:8005/public/api/v1/ingest/process" ;
 
 async function callDemoApi(payload, { timeout = 8000, signal } = {}) {
   const controller = new AbortController();
