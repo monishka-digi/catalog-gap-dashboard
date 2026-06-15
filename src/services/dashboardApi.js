@@ -1,32 +1,31 @@
-const DEMO_API_URL =  "http://localhost:8005/public/api/v1/ingest/process" ;
+import axios from "axios";
 
-async function callDemoApi(payload, { timeout = 8000, signal } = {}) {
-  const controller = new AbortController();
-  const mergedSignal = signal ?? controller.signal;
-  const timer = setTimeout(() => controller.abort(), timeout);
+const DEMO_API_URL = "http://localhost:8005/public/api/v1/ingest/process";
 
+async function callDemoApi({ type, payload }, { timeout = 8000, signal } = {}) {
   try {
-    console.log(`Calling demo API at ${DEMO_API_URL} with payload:`, payload);
-    const res = await fetch(DEMO_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
-      signal: mergedSignal,
+    console.log(`Calling demo API at ${DEMO_API_URL} with type: ${type}`, payload);
+
+    const response = await axios.post(DEMO_API_URL, payload, {
+      timeout,
+      signal,
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
 
-    clearTimeout(timer);
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      throw new Error(`Demo API returned ${res.status}: ${text}`);
+    console.log("Demo API response:", response.data);
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      throw new Error(`Demo API returned ${error.response.status}: ${error.response.statusText}`);
+    } else if (error.code === "ECONNABORTED") {
+      throw new Error("Demo API request timeout");
     }
-
-    const json = await res.json();
-    return json;
-  } finally {
-    clearTimeout(timer);
+    throw error;
   }
 }
+
 
 export function getGapHeatmapData(payload, opts = {}) {
   return callDemoApi({ type: "gap_heatmap", payload }, opts);

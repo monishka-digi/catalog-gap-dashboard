@@ -37,6 +37,40 @@ export async function fetchDashboardData({ signal, fallbackPayload = fallbackDas
   }
 }
 
+/**
+ * Convert nested object to FormData with flattened keys
+ * For nested objects, serializes them as JSON strings
+ */
+function appendToFormData(formData, data, parentKey = "") {
+  if (data === null || data === undefined) {
+    return;
+  }
+
+  if (Array.isArray(data)) {
+    // For arrays, append as JSON string
+    formData.append(parentKey, JSON.stringify(data));
+  } else if (typeof data === "object" && data.constructor === Object) {
+    // For objects, iterate and append each property
+    Object.keys(data).forEach((key) => {
+      const value = data[key];
+      const newKey = parentKey ? `${parentKey}.${key}` : key;
+
+      if (value === null || value === undefined) {
+        formData.append(newKey, "");
+      } else if (typeof value === "object") {
+        // For nested objects/arrays, serialize as JSON
+        formData.append(newKey, JSON.stringify(value));
+      } else {
+        // For primitive values, append directly
+        formData.append(newKey, String(value));
+      }
+    });
+  } else {
+    // For primitive values
+    formData.append(parentKey, String(data));
+  }
+}
+
 function createDashboardUrl() {
   const baseUrl = "http://localhost:8005/public/api/v1/ingest/process";
   console.log(`Dashboard API URL: ${baseUrl}`);
