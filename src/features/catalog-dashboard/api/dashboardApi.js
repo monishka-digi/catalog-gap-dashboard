@@ -79,7 +79,8 @@ function createDashboardUrl() {
 
 export function normalizeDashboardPayload(payload) {
   const result = payload?.result ?? payload;
-  const dashboard = result?.dashboard ?? result ?? {};
+  const dashboard = result?.dashboard ?? result?.data ?? result ?? {};
+ 
   const rawGaps = dashboard.heatmap
     ? flattenHeatmap(dashboard.heatmap)
     : dashboard.gaps ?? dashboard.gapHeatmap ?? dashboard.gap_heatmap ?? [];
