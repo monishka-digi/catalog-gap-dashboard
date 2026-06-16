@@ -243,6 +243,78 @@ body {
   padding: 3px 8px;
 }
 
+.chart-info {
+  display: inline-flex;
+  position: relative;
+}
+
+.chart-info-btn {
+  align-items: center;
+  background: #f8fafc;
+  border:none;
+  color: #64748b;
+  cursor: help;
+  display: inline-flex;
+  height: 22px;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.15s;
+  width: 22px;
+}
+
+.chart-info-btn:hover,
+.chart-info-btn:focus {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #3730a3;
+  outline: none;
+}
+
+.chart-info-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.18);
+}
+
+.chart-info-tooltip {
+  background: #0f172a;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  left: 50%;
+  line-height: 1.45;
+  max-width: 280px;
+  min-width: 220px;
+  opacity: 0;
+  padding: 10px 12px;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  transform: translate(-50%, -4px);
+  transition: opacity 0.15s, transform 0.15s;
+  visibility: hidden;
+  white-space: normal;
+  z-index: 20;
+}
+
+.chart-info-tooltip::before {
+  border-bottom: 6px solid #0f172a;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  content: "";
+  left: 50%;
+  position: absolute;
+  top: -6px;
+  transform: translateX(-50%);
+}
+
+.chart-info:hover .chart-info-tooltip,
+.chart-info:focus-within .chart-info-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+
 .chart {
   height: 260px;
   position: relative;
@@ -795,3 +867,4 @@ tbody tr:hover {
     margin-left: 0;
   }
 }
+ 

@@ -56,6 +56,9 @@ function ChartBox({ title, badge, badgeStyle, description, children }) {
     <div className="chart-box">
       <div className="chart-title">
         <span>{title}</span>
+        <span className="ct-badge" style={badgeStyle}>
+          {badge}
+        </span>
         <span className="chart-info">
           <button className="chart-info-btn" type="button" aria-label={`About ${title}`}>
             <Info size={14} strokeWidth={2.5} aria-hidden="true" />
@@ -63,9 +66,6 @@ function ChartBox({ title, badge, badgeStyle, description, children }) {
           <span className="chart-info-tooltip" role="tooltip">
             {description}
           </span>
-        </span>
-        <span className="ct-badge" style={badgeStyle}>
-          {badge}
         </span>
       </div>
       <div className="chart">{children}</div>

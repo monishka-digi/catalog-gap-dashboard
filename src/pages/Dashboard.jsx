@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState,useRef } from "react";
 import ChartsGrid from "../features/catalog-dashboard/components/ChartsGrid";
 import DashboardHeader from "../features/catalog-dashboard/components/DashboardHeader";
 import DashboardToolbar from "../features/catalog-dashboard/components/DashboardToolbar";
@@ -33,6 +33,7 @@ function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [toast, setToast] = useState("");
+  const suggestionsLoaded = useRef(false);
 
   // Demo payloads (can be replaced by real payloads later)
   const DEMO_PAYLOAD_HEATMAP = {
@@ -179,54 +180,54 @@ function Dashboard() {
 
   // Tab change handler that triggers demo API for Distribution Suggestion
   const handleTabChange = async (tab) => {
-    setActiveTab(tab);
-    if (tab !== "suggestions") return;
+  setActiveTab(tab);
 
-    const controller = new AbortController();
+  // Only fetch when switching TO suggestions AND not already fetched
+  if (tab !== "suggestions" || suggestionsLoaded.current) return;
+
+  const controller = new AbortController();
+  try {
+    setIsLoading(true);
+    setLoadError("");
+
     try {
-      setIsLoading(true);
-      setLoadError("");
-
-      // Priority 1: Demo API for distribution suggestion
-      try {
-        const demoResp = await getDistributionSuggestionData(DEMO_PAYLOAD_DISTRIBUTION, { signal: controller.signal });
-        if (demoResp && demoResp.success) {
-          const normalizedDemo = normalizeDashboardPayload(demoResp);
-          if (normalizedDemo.suggestions.length > 0 && hasSuggestionDescriptions(normalizedDemo.suggestions)) {
-            setDashboardData(normalizedDemo);
-            return;
-          }
-        }
-      } catch (e) {
-        if (e?.name === "AbortError") throw e;
-        console.warn("Demo distribution API failed, trying existing API", e);
+      const demoResp = await getDistributionSuggestionData(
+        DEMO_PAYLOAD_DISTRIBUTION,
+        { signal: controller.signal }
+      );
+      console.log("Distribution API response:", demoResp);
+      if (demoResp ) {
+        console.log("Distribution API success, updating suggestions in dashboard data.");
+        const normalized = normalizeDashboardPayload(demoResp);
+        setDashboardData((prev) => ({
+          ...prev,
+          suggestions: normalized.suggestions,
+          graphData: { ...prev.graphData, ...normalized.graphData },
+          summary: { ...prev.summary, ...normalized.summary },
+        }));
+        suggestionsLoaded.current = true; // cache success — won't re-fetch
+        return;
       }
-
-      // Priority 2: Existing API
-      try {
-        const existing = await fetchDashboardData({ signal: controller.signal });
-        if (existing && existing.suggestions.length > 0 && hasSuggestionDescriptions(existing.suggestions)) {
-          setDashboardData(existing);
-          return;
-        }
-      } catch (e) {
-        if (e?.name === "AbortError") throw e;
-        console.warn("Existing API failed, falling back to static data", e);
-      }
-
-      // Priority 3: Static fallback for description suggestions
-      const fallbackDashboard = normalizeDashboardPayload(fallbackDashboardPayload);
-      const fallbackSuggestions = normalizeDashboardPayload({ success: true, result: { suggestions: FALLBACK_DESCRIPTION_SUGGESTIONS } });
-      setDashboardData({
-        ...fallbackDashboard,
-        suggestions: fallbackSuggestions.suggestions,
-      });
-    } catch (error) {
-      if (error?.name !== "AbortError") setLoadError(error?.message || "Unable to load distribution data.");
-    } finally {
-      if (!controller.signal.aborted) setIsLoading(false);
+    } catch (e) {
+      if (e?.name === "AbortError") throw e;
+      console.warn("Distribution API failed, using fallback", e);
     }
-  };
+
+    // Fallback: only patch suggestions, keep existing gaps/graphData intact
+    const fallback = normalizeDashboardPayload({
+      success: true,
+      result: { suggestions: FALLBACK_DESCRIPTION_SUGGESTIONS },
+    });
+    setDashboardData((prev) => ({ ...prev, suggestions: fallback.suggestions }));
+    suggestionsLoaded.current = true;
+
+  } catch (error) {
+    if (error?.name !== "AbortError")
+      setLoadError(error?.message || "Unable to load suggestions.");
+  } finally {
+    if (!controller.signal.aborted) setIsLoading(false);
+  }
+};
 
   const filteredGaps = useMemo(() => {
     const query = filters.search.toLowerCase();
