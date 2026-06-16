@@ -138,6 +138,7 @@ function normalizeSuggestion(suggestion) {
     "";
 
   return {
+    id: suggestion.id ?? suggestion.gap_id ?? null,
     sku: String(suggestion.sku ?? suggestion.SKU ?? ""),
     name: String(suggestion.name ?? suggestion.productName ?? suggestion.product_name ?? suggestion.product ?? ""),
     attr: String(suggestion.attr ?? suggestion.attribute ?? suggestion.missingAttribute ?? suggestion.missing_attribute ?? ""),
@@ -181,4 +182,37 @@ function normalizeStatus(value) {
   if (status === "approved") return "Approved";
   if (status === "rejected") return "Rejected";
   return "Pending review";
+}
+
+export async function approveSuggestionApi(suggestionId) {
+  const payload = {
+    reviewed_by: "ganesh",
+    review_comment: "Approved"
+  };
+
+  let baseUrl = "http://localhost:8005";
+  try {
+    const dashboardUrl = createDashboardUrl();
+    const urlObj = new URL(dashboardUrl);
+    baseUrl = urlObj.origin;
+  } catch (e) {
+    console.warn("Failed to derive origin from createDashboardUrl, using fallback:", e);
+  }
+
+  const url = `${baseUrl}/api/v1/gap-analysis/approve-suggestion/${suggestionId}`;
+  console.log(`Approving suggestion ${suggestionId} at URL: ${url}`);
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(`API returned status ${response.status}`);
+  }
+
+  return await response.json();
 }

@@ -5,13 +5,14 @@ import DashboardToolbar from "../features/catalog-dashboard/components/Dashboard
 import GapHeatmap from "../features/catalog-dashboard/components/GapHeatmap";
 import ReviewQueue from "../features/catalog-dashboard/components/ReviewQueue";
 import SuggestionPanels from "../features/catalog-dashboard/components/SuggestionPanels";
-import { fetchDashboardData } from "../features/catalog-dashboard/api/dashboardApi";
+import { fetchDashboardData, approveSuggestionApi } from "../features/catalog-dashboard/api/dashboardApi";
 import {
   categories,
   chartColors,
   priorities,
   statuses,
   fallbackDashboardPayload,
+  fallbackSuggestionDashboardPayload,
 } from "../features/catalog-dashboard/data/catalogDashboardData";
 import { getGapHeatmapData, getDistributionSuggestionData } from "../services/dashboardApi";
 import { normalizeDashboardPayload } from "../features/catalog-dashboard/api/dashboardApi";
@@ -216,7 +217,7 @@ function Dashboard() {
 
       // Priority 3: Static fallback for description suggestions
       const fallbackDashboard = normalizeDashboardPayload(fallbackDashboardPayload);
-      const fallbackSuggestions = normalizeDashboardPayload({ success: true, result: { suggestions: FALLBACK_DESCRIPTION_SUGGESTIONS } });
+      const fallbackSuggestions = normalizeDashboardPayload(fallbackSuggestionDashboardPayload);
       setDashboardData({
         ...fallbackDashboard,
         suggestions: fallbackSuggestions.suggestions,
@@ -295,14 +296,43 @@ function Dashboard() {
     window.setTimeout(() => setToast(""), 3000);
   };
 
-  const approveSuggestion = (key) => {
+  const approveSuggestion = async (key) => {
+    const suggestion = dashboardData.suggestions.find(
+      (s) => suggestionKey(s) === key
+    );
+
+    if (!suggestion) {
+      showToast("Error: Suggestion not found.");
+      return;
+    }
+
+    const suggestionId = suggestion.id;
+    if (suggestionId === undefined || suggestionId === null) {
+      showToast("Error: Suggestion ID is missing.");
+      return;
+    }
+
+    // Apply optimistic updates
     setApprovedKeys((current) => new Set(current).add(key));
     setRejectedKeys((current) => {
       const next = new Set(current);
       next.delete(key);
       return next;
     });
-    showToast("Approved - attribute and description updated in catalog");
+
+    try {
+      await approveSuggestionApi(suggestionId);
+      showToast("Approved - attribute and description updated in catalog");
+    } catch (error) {
+      console.error("Failed to approve suggestion:", error);
+      // Revert optimistic updates
+      setApprovedKeys((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
+      showToast(`Failed to approve suggestion: ${error.message || "Unknown error"}`);
+    }
   };
 
   const rejectSuggestion = (key) => {
