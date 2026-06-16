@@ -6,11 +6,15 @@ async function callDemoApi({ type, payload }, { timeout = 8000, signal } = {}) {
   try {
     console.log(`Calling demo API at ${DEMO_API_URL} with type: ${type}`, payload);
 
-    const response = await axios.post(DEMO_API_URL, payload, {
+    // Create FormData with payload as form field
+    const formData = new FormData();
+    formData.append("payload", JSON.stringify(payload));
+
+    const response = await axios.post(DEMO_API_URL, formData, {
       timeout,
       signal,
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "multipart/form-data",
       },
     });
 
