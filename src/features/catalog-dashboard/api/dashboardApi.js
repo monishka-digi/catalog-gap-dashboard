@@ -5,11 +5,14 @@ import { fallbackDashboardPayload } from "../data/catalogDashboardData.js";
 export async function fetchDashboardData({ signal, fallbackPayload = fallbackDashboardPayload } = {}) {
   try {
     console.log("Attempting to fetch dashboard data from API...");
-    
-    // Convert payload to FormData
     const formData = new FormData();
-    appendToFormData(formData, fallbackPayload);
-    
+    Object.entries(fallbackPayload || {}).forEach(([key, value]) => {
+      const formValue = value !== null && typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value ?? "");
+      formData.append(key, formValue);
+    });
+
     const response = await fetch(createDashboardUrl(), {
       method: "POST",
       body: formData,
