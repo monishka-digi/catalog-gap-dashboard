@@ -2,10 +2,16 @@ function DashboardHeader({ metrics }) {
   return (
     <header className="header">
       <div className="header-top">
-        <h1>
-          Sentiment Analysis
-          <span> &amp; Intelligence Dashboard</span>
-        </h1>
+        <div className="header-title">
+          <div className="logo-container">
+            <span className="logo-emoji">🧩</span>
+          </div>
+
+          <h1>
+            Catalog Gap Analysis
+            <span> &amp; Description Suggestion</span>
+          </h1>
+        </div>{" "}
         <span className="live-badge">
           <span className="live-dot" />
           Live pipeline

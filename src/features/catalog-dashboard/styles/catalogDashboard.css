@@ -21,20 +21,65 @@ body {
 }
 
 .header-top {
-  align-items: center;
   display: flex;
   justify-content: space-between;
-  margin-bottom: 18px;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Logo */
+.logo-container {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #2F80ED 0%,
+    #5B6CF9 50%,
+    #8B5CF6 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+/* Heading */
 .header h1 {
-  color: #0f172a;
-  font-size: 26px;
+  margin: 0;
+  font-size: 34px;
   font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
 }
 
+/* Gradient text */
 .header h1 span {
-  color: #667eea;
+  background: linear-gradient(
+    90deg,
+    #00c2ff 0%,
+    #2d7ff9 30%,
+    #4f6cf7 60%,
+    #7c5cff 100%
+  );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  text-shadow: 0 0 20px rgba(79, 108, 247, 0.15);
 }
 
 .live-badge {
@@ -523,11 +568,27 @@ tbody tr:hover {
   padding: 2px 8px;
 }
 
+.attr-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.attr-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 .attr-code {
   background: #f1f5f9;
-  border-radius: 4px;
-  font-size: 11px;
-  padding: 2px 6px;
+  color: #0f172a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .freq-bar-wrap {

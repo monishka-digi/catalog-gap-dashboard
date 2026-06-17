@@ -6,7 +6,9 @@ import { suggestionKey } from "../utils/catalogDashboardUtils";
 function SuggestionPanels({ suggestions, onApprove, onReject, onEdit }) {
   return (
     <section className="tab-content active suggestion-tab">
-      <SectionTitle count={suggestions.length}>Attribute Review & Approval</SectionTitle>
+      <SectionTitle count={suggestions.length}>
+        Attribute Review & Approval
+      </SectionTitle>
       {suggestions.length === 0 ? (
         <div className="no-data">No suggestions match your filters.</div>
       ) : (
@@ -33,7 +35,6 @@ function SuggestionCard({ suggestion, onApprove, onReject, onEdit }) {
         <div className="desc-main-meta">
           <span className="sku-chip">{suggestion.sku}</span>
           <strong className="product-name">{suggestion.name}</strong>
-          <code className="attr-code">{suggestion.attr}</code>
           <PriorityBadge priority={suggestion.priority} />
           <StatusBadge status={suggestion.status} />
         </div>
@@ -45,30 +46,58 @@ function SuggestionCard({ suggestion, onApprove, onReject, onEdit }) {
         </div>
       </div>
       <div className="suggested-value">
+        <div className="attr-wrapper">
+            <span className="attr-label">Missing Attribute :</span>
+            <code className="attr-code">{suggestion.attr}</code>
+          </div>
         <strong>Suggested value:</strong> <span>{suggestion.suggestedVal}</span>
+     
       </div>
       <div className="desc-row">
         <DescriptionBox title="x Current description" tone="old">
-          {suggestion.oldDesc || suggestion.old_description || suggestion.currentDescription || suggestion.current_description || "No current description available."}
+          {suggestion.oldDesc ||
+            suggestion.old_description ||
+            suggestion.currentDescription ||
+            suggestion.current_description ||
+            "No current description available."}
         </DescriptionBox>
-        <DescriptionBox title="✓ Smart Attribute Suggestions" tone="new">
+        <DescriptionBox title="✓ Smart Descriptions Suggestions" tone="new">
           <span
             dangerouslySetInnerHTML={{
               __html:
-                suggestion.newDesc || suggestion.revisedDescription || suggestion.revised_description || suggestion.suggestedDescription || suggestion.suggested_description || "No suggested description available.",
+                suggestion.newDesc ||
+                suggestion.revisedDescription ||
+                suggestion.revised_description ||
+                suggestion.suggestedDescription ||
+                suggestion.suggested_description ||
+                "No suggested description available.",
             }}
           />
         </DescriptionBox>
       </div>
       {suggestion.status === "Pending review" ? (
         <div className="review-actions">
-          <button className="btn btn-approve" type="button" onClick={() => onApprove(key)}>
+          <button
+            className="btn btn-approve"
+            type="button"
+            onClick={() => onApprove(key)}
+          >
             ✓ Approve &amp; publish
           </button>
-          <button className="btn btn-edit" type="button" onClick={() => onEdit("Edit mode - in real system opens inline editor")}>
+          <button
+            className="btn btn-edit"
+            type="button"
+            onClick={() =>
+              onEdit("Edit mode - in real system opens inline editor")
+            }
+          >
             Edit suggestion
           </button>
-          <button className="btn btn-reject" type="button" onClick={() => onReject(key)}>
+          <button
+            className="btn btn-reject"
+            type="button"
+            onClick={() => onReject(key)}
+          >
             x Reject
           </button>
         </div>
