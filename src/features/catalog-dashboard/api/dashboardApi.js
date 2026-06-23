@@ -4,7 +4,6 @@ import { fallbackDashboardPayload } from "../data/catalogDashboardData.js";
 
 export async function fetchDashboardData({ signal, fallbackPayload = fallbackDashboardPayload } = {}) {
   try {
-    console.log("Attempting to fetch dashboard data from API...");
     const formData = new FormData();
     Object.entries(fallbackPayload || {}).forEach(([key, value]) => {
       const formValue = value !== null && typeof value === "object"
@@ -25,7 +24,6 @@ export async function fetchDashboardData({ signal, fallbackPayload = fallbackDas
     }
 
     const apiPayload = await response.json();
-    console.log("Dashboard data fetched from API successfully.");
     return normalizeDashboardPayload(apiPayload);
   } catch (error) {
     if (error?.name === "AbortError") {
@@ -73,7 +71,6 @@ function appendToFormData(formData, data, parentKey = "") {
 
 function createDashboardUrl() {
   const baseUrl = "http://localhost:8005/public/api/v1/ingest/process";
-  console.log(`Dashboard API URL: ${baseUrl}`);
   return baseUrl;
 }
 

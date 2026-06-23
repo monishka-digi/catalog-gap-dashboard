@@ -137,7 +137,6 @@ function Dashboard() {
         // Priority 1: Demo API
         try {
           const demoResp = await getGapHeatmapData(DEMO_PAYLOAD_HEATMAP, { signal: controller.signal });
-          console.log("Demo API response:", demoResp);
           if (demoResp && demoResp.success) {
             setDashboardData(normalizeDashboardPayload(demoResp));
             return;

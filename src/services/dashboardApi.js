@@ -4,7 +4,6 @@ const DEMO_API_URL = "http://localhost:8005/public/api/v1/ingest/process";
 
 async function callDemoApi({ type, payload }, { timeout = 8000, signal } = {}) {
   try {
-    console.log(`Calling demo API at ${DEMO_API_URL} with type: ${type}`, payload);
 
     // Create FormData with payload as form field
     const formData = new FormData();
@@ -18,7 +17,6 @@ async function callDemoApi({ type, payload }, { timeout = 8000, signal } = {}) {
       },
     });
 
-    console.log("Demo API response:", response.data);
     return response.data;
   } catch (error) {
     if (error.response) {
